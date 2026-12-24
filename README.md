@@ -1,6 +1,14 @@
-# M4 Navigator v1.2
+# M4-Navigator v1.3.0-preview.1
 
-**[Download v1.2 ZIP](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.2/M4-Navigator-v1.2.zip)** · [16 KiB expansion ROM](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.2/M4-Navigator-v1.2.ROM) · [Release notes](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.2)
+M4SAVE v2 gives compatible cartridges access to all 16,384 bytes of a save. Existing v1 games keep their original interface. PicoGX-only games still need M4 integration.
+
+Back up saves and replace the existing launcher in its slot with NAV2.ROM. Keep the M4 ROM enabled. Reset to a fresh BASIC prompt. Use only one copy of each launcher. The V2 TEST banner identifies this preview.
+
+On a real Amstrad Plus with M4 WiFi, FULLTEST went from white in Navigator to cyan in M4RUN to green in Navigator, with a power cycle between launches. Each launcher verified all 16,384 bytes written by the other. The v1 counter also resumed in both directions in CPCSyntaxError.
+
+Related downloads include [M4RUN](https://github.com/sosborne-godaddy/M4RUN/releases/tag/v1.1.0-preview.1) and [M4-Save-SDK](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.0.0-preview.1).
+
+[Download the preview ZIP](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.3.0-preview.1/M4-Navigator-v1.3.0-preview.1.zip)
 
 **By Flibblesan, based on M4FE by Abalore**
 
@@ -22,8 +30,8 @@ Games that support saving on both M4 and PicoGX use the same [16 KiB save files]
 
 ## Getting started
 
-1. Install [M4-Navigator-v1.2.ROM](M4-Navigator-v1.2.ROM) in a free expansion ROM slot using the M4 ROM manager. If you're upgrading from M4FE, you can reuse its slot. Leave the M4 board ROM enabled.
-2. Reset the computer and enter BASIC. Look for `M4 Navigator v1.2 - |NAV to launch` in the startup messages.
+1. Install [NAV2.ROM](NAV2.ROM) in a free expansion ROM slot using the M4 ROM manager. If you're upgrading from M4FE, you can reuse its slot. Leave the M4 board ROM enabled.
+2. Reset the computer and enter BASIC. Look for `M4 NAV V2 TEST - |NAV to launch` in the startup messages.
 3. Type `|NAV` and press **Enter**.
 4. Use **↑** and **↓** to select a folder or game. Press **Enter** to open it and **Del** to go back.
 
@@ -250,7 +258,7 @@ python build.py
 python check.py
 ```
 
-The build writes `M4-Navigator-v1.2.ROM`. Run `python check.py` before rebuilding to verify the supplied ROM. The check rebuilds both assembly stages in a temporary directory and compares all 16,384 bytes. Run it from a fresh BASIC prompt as it uses additional workspace up to #991C.
+The build writes `NAV2.ROM`. Run `python check.py` before rebuilding to verify the supplied ROM. The check rebuilds both assembly stages in a temporary directory and compares all 16,384 bytes. Run it from a fresh BASIC prompt as it uses additional workspace up to #991C.
 
 The main assembly file retains its original project name. See the [development notes](DEVELOPMENT.md#build) for build checks and the source map.
 

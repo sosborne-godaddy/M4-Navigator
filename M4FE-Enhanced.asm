@@ -500,7 +500,7 @@ rsx_name_table:
     defb "NA","V"+#80
     defb #00
 msg_banner:
-    defb #0F,2,"M4 Navigator v1.2",#0F,1," - |NAV to launch",13,10,0
+    defb #0F,2,"M4 NAV V2 TEST",#0F,1," - |NAV to launch",13,10,0
 missingBoardText:
     defb "Navigator needs the M4 SD commands",#00
 emptyDirText:
@@ -522,6 +522,8 @@ equalBlock:
     inc de
     djnz equalBlock
     ret
+    define NAVBUILD
+    include "full.asm"
     include "unpack.asm"
 payload equ #7450
 packed:

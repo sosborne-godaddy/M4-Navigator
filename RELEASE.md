@@ -1,29 +1,9 @@
-# M4 Navigator v1.2
+# M4-Navigator v1.3.0-preview.1
 
-Replace the previous Navigator ROM in its existing slot, reset and type `|NAV` from a fresh BASIC prompt. Your settings, favourites and saves carry over.
+M4SAVE v2 gives compatible cartridges access to all 16,384 bytes of a save. Existing v1 games keep their original interface. PicoGX-only games still need M4 integration.
 
-## Changelog
+Back up saves and replace the existing launcher in its slot with NAV2.ROM. Keep the M4 ROM enabled. Reset to a fresh BASIC prompt. Use only one copy of each launcher. The V2 TEST banner identifies this preview.
 
-### File management
+On a real Amstrad Plus with M4 WiFi, FULLTEST went from white in Navigator to cyan in M4RUN to green in Navigator, with a power cycle between launches. Each launcher verified all 16,384 bytes written by the other. The v1 counter also resumed in both directions in CPCSyntaxError.
 
-- Press **Space** to mark up to 32 files across pages in one folder. Use **M** to copy or move them, then **M** and **P** to paste in the destination.
-- If a transfer stops, Navigator keeps the unfinished files on the clipboard so you can retry during the same session.
-- Press **F** to add marked games to Favourites together. Existing favourites stay in place. The list holds eight games.
-
-### Cartridge saves
-
-- Fixed missing floppy icons and skipped rename prompts on real M4 boards. Navigator now checks the exact filename in `/saves`.
-- Renaming a cartridge offers to rename its matching save. If no save is found, Navigator asks before renaming the cartridge alone.
-- A save beside the cartridge travels with it when copied or moved. A shared save stays in `/saves` and remains available to cartridges with the same filename.
-
-Back up important saves before renaming. Other copies using the old cartridge name will lose their link to a renamed shared save.
-
-### ROM and build
-
-The expanded file manager still fits in one 16 KiB ROM. Building from source now uses Python 3 and RASM with ZX0 support.
-
-## Downloads
-
-- **M4-Navigator-v1.2.ROM** is ready to install.
-- **M4-Navigator-v1.2.zip** includes the ROM, instructions, changelog and source.
-- **SHA256SUMS.txt** verifies both downloads.
+Related downloads include [M4RUN](https://github.com/sosborne-godaddy/M4RUN/releases/tag/v1.1.0-preview.1) and [M4-Save-SDK](https://github.com/sosborne-godaddy/M4-Save-SDK/releases/tag/v2.0.0-preview.1).

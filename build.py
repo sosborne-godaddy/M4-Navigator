@@ -4,7 +4,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
-ROM = ROOT / "M4-Navigator-v1.2.ROM"
+ROM = ROOT / "NAV2.ROM"
 
 
 def assemble(work):

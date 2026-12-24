@@ -12,7 +12,10 @@ v1Info equ #2ce1            ; length and four-byte game ID
     assert scoreRecord+128 <= v1Info
     assert v1Info+5 <= pivot
 
+fullFlag equ v1Info+5
 prepareHandoff:
+    xor a
+    ld (fullFlag),a
     ; Other cartridges follow the existing two RSX calls with no update FD.
     ld a,(selectedRow)
     ld b,a
@@ -46,15 +49,26 @@ prepareHandoff:
     ld hl,#4004
     ld de,0
     call handSeek
-    jr nz,plainClose
+    jp nz,plainClose
     ld a,16
     call handRead
-    jr nz,plainClose
+    jp nz,plainClose
     ld hl,v1Magic
     ld de,candidate+4
-    ld b,7
+    ld b,6
     call equalBlock
     jr nz,legacyCheck
+    inc hl
+    ld a,(candidate+10)
+    cp 1
+    jr z,normalLength
+    cp 2
+    jr nz,plainClose
+    ld a,(candidate+11)
+    cp 128
+    jp nz,plainClose
+    ld (fullFlag),a
+normalLength:
     ld de,candidate+16
     ld b,4
     call equalBlock
@@ -219,6 +233,9 @@ uploaded:
     call equalBlock
     jr nz,changed
 
+    ld a,(fullFlag)
+    or a
+    jp nz,fullNav
     ; Publish the token last. The cartridge seeks to 0 before every write.
     ld a,(v1Info)
     or a

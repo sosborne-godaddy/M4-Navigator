@@ -24,11 +24,11 @@ check(not re.search(rb"[a-z0-9-]+(?:[.][a-z0-9-]+)+[.][a-z]{2,}/", content.lower
 check(len(rom) == 16384, "Expected a 16 KiB ROM")
 check(rom == ROM.read_bytes(), "Packaged ROM differs")
 check(rom[:4] == bytes([1, 1, 2, 0]), "Expected v1.2 background ROM")
-check(rom.count(b"M4 Navigator v1.2") == 2, "Check BASIC banner and browser title")
+check(rom.count(b"M4 Navigator v1.2") == 1, "Check BASIC banner and browser title")
 table = int.from_bytes(rom[4:6], "little") - 0xc000
 check(rom[table:].startswith(b"M4 NAVIGATO\xd2NA\xd6\0"), "Incorrect ROM name or |NAV command")
 check(rom[offset("MSG_BANNER"):].startswith(
-    b"\x0f\x02M4 Navigator v1.2\x0f\x01 - |NAV to launch\r\n\0"), "Incorrect launch instructions")
+    b"\x0f\x02M4 NAV V2 TEST\x0f\x01 - |NAV to launch\r\n\0"), "Incorrect launch instructions")
 check(b"M4 Navigator by Flibblesan\0" in content and b"Based on M4FE by Abalore\0" in content,
       "Missing credits")
 check("TRACESTAGE" not in symbols and "TRACEKEY" not in symbols and b"M4FE received Q" not in rom,
