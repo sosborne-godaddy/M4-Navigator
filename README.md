@@ -1,8 +1,8 @@
-# M4 Navigator v1.2
+# M4 Navigator v1.3.0
 
-**[Download v1.2 ZIP](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.2/M4-Navigator-v1.2.zip)** · [16 KiB expansion ROM](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.2/M4-Navigator-v1.2.ROM) · [Release notes](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.2)
+[M4-Navigator-v1.3.0.zip](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.3.0/M4-Navigator-v1.3.0.zip) · [M4-Navigator-v1.3.0.ROM](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.3.0/M4-Navigator-v1.3.0.ROM) · [SHA256SUMS.txt](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.3.0/SHA256SUMS.txt)
 
-**[M4SAVE v2 preview](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0-preview.1)** gives compatible cartridges access to the full 16 KiB save. The preview includes source and hardware test results. Existing v1 games can keep using the stable download above.
+M4SAVE v2 supports records anywhere in a 16 KiB save file. Existing M4SAVE v1 games and saves need no changes. Games must implement M4 support to save through either launcher. [Release notes](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0)
 
 **By Flibblesan, based on M4FE by Abalore**
 
@@ -10,7 +10,7 @@
 
 M4 Navigator is a file browser and game launcher for Amstrad CPC and Plus computers with an M4 WiFi board. Type `|NAV` at the BASIC prompt to browse your SD card, mount a disc image, launch a game or search for something new to download.
 
-**[New in v1.2](CHANGELOG.md)**
+**[Changelog](CHANGELOG.md)**
 
 Press **Space** to mark up to 32 files, then copy or move them together. Press **F** to add marked games to your eight favourites. Renaming a cartridge now offers to rename its matching save. Navigator also checks the shared save directly when drawing the floppy icon.
 
@@ -24,8 +24,8 @@ Games that support saving on both M4 and PicoGX use the same [16 KiB save files]
 
 ## Getting started
 
-1. Install [M4-Navigator-v1.2.ROM](M4-Navigator-v1.2.ROM) in a free expansion ROM slot using the M4 ROM manager. If you're upgrading from M4FE, you can reuse its slot. Leave the M4 board ROM enabled.
-2. Reset the computer and enter BASIC. Look for `M4 Navigator v1.2 - |NAV to launch` in the startup messages.
+1. Install [M4-Navigator-v1.3.0.ROM](M4-Navigator-v1.3.0.ROM) in a free expansion ROM slot using the M4 ROM manager. If you're upgrading from M4FE, you can reuse its slot. Leave the M4 board ROM enabled.
+2. Reset the computer and enter BASIC. Look for `M4 Navigator v1.3 - |NAV to launch` in the startup messages.
 3. Type `|NAV` and press **Enter**.
 4. Use **↑** and **↓** to select a folder or game. Press **Enter** to open it and **Del** to go back.
 
@@ -252,7 +252,7 @@ python build.py
 python check.py
 ```
 
-The build writes `M4-Navigator-v1.2.ROM`. Run `python check.py` before rebuilding to verify the supplied ROM. The check rebuilds both assembly stages in a temporary directory and compares all 16,384 bytes. Run it from a fresh BASIC prompt as it uses additional workspace up to #991C.
+The build writes `M4-Navigator-v1.3.0.ROM`. Run `python check.py` before rebuilding to verify the supplied ROM. The check rebuilds both assembly stages in a temporary directory and compares all 16,384 bytes. Run it from a fresh BASIC prompt as it uses additional workspace up to #991C.
 
 The main assembly file retains its original project name. See the [development notes](DEVELOPMENT.md#build) for build checks and the source map.
 

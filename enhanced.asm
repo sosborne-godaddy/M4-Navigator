@@ -243,7 +243,7 @@ clearFooter:
     ld a,#0f
     jp box
 brand:
-    db 7,7," M4 Navigator v1.2",0
+    db 7,7," M4 Navigator v1.3",0
 commonControls:
     db 2,170,4,1,2,0,"Select",0
     db 0

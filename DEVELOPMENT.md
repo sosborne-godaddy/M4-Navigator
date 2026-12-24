@@ -4,7 +4,7 @@ See the [user guide](README.md) for installation and everyday use. This file pre
 
 M4 Navigator by Flibblesan, based on M4FE by Abalore.
 
-Install [M4-Navigator-v1.2.ROM](M4-Navigator-v1.2.ROM) in your existing launcher slot and reset. BASIC shows `M4 Navigator v1.2 - |NAV to launch`. Type `|NAV` to open the browser. Press **C** in the local browser to see the credits, then press any key to return.
+Install [M4-Navigator-v1.3.0.ROM](M4-Navigator-v1.3.0.ROM) in your existing launcher slot and reset. BASIC shows `M4 Navigator v1.3 - |NAV to launch`. Type `|NAV` to open the browser. Press **C** in the local browser to see the credits, then press any key to return.
 
 Keep your existing M4FE.LST, M4FE.POS, M4FE.CFG and game saves in place. The launcher command has changed from `|M4FE` to `|NAV`. Update any BASIC shortcuts accordingly.
 
@@ -145,7 +145,7 @@ Run these commands with Python 3 and RASM on PATH.
     python build.py
     python check.py
 
-The build writes `M4-Navigator-v1.2.ROM`. The v1.1 reference occupied 16,361 bytes. The compact build occupies 15,492 bytes with paired save operations, leaving 892 bytes at #FC84 through #FFFF. Read the exact free count after every build because relocating a routine can change compression elsewhere.
+The build writes `M4-Navigator-v1.3.0.ROM`. The v1.1 reference occupied 16,361 bytes. The compact build occupies 15,796 bytes with M4SAVE v2, leaving 588 bytes at #FDB4 through #FFFF. Read the exact free count after every build because relocating a routine can change compression elsewhere.
 
 ### Shared workspace
 
