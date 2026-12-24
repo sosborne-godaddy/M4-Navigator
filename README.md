@@ -94,6 +94,8 @@ Navigator also remembers the highlighted name when you quit with **Q** or launch
 
 ### Transferring saves between PicoGX and M4
 
+**Tested on real hardware.** Progress saved on an M4 WiFi board loaded on PicoGX, and the updated save loaded back on M4. For games that support both devices, the same 16 KiB file works in both directions without conversion.
+
 Both systems use a single `/saves/` folder at the **root of the SD card**, wherever you keep the cartridge. The save takes the cartridge's filename with `.SAV` in place of `.cpr`. For example, `/Games/Hexagon-GX.cpr` uses `/saves/Hexagon-GX.SAV`.
 
 1. Finish saving and switch off the machine before removing the card. Back up any existing save on the destination card.
