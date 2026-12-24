@@ -2,6 +2,8 @@
 
 **[Download v1.2 ZIP](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.2/M4-Navigator-v1.2.zip)** · [16 KiB expansion ROM](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.2/M4-Navigator-v1.2.ROM) · [Release notes](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.2)
 
+**[M4SAVE v2 preview](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.3.0-preview.1)** gives compatible cartridges access to the full 16 KiB save. The preview includes source and hardware test results. Existing v1 games can keep using the stable download above.
+
 **By Flibblesan, based on M4FE by Abalore**
 
 [Installation](#getting-started) · [Save compatibility](#cartridge-saves) · [Building from source](#building-from-source)
