@@ -1,17 +1,13 @@
 ; M4FE Enhanced save handoff. Supports a bank-zero declaration and
 ; variable-length records alongside legacy MRX4. No CTR or CTRUP override.
 cartOpen equ #2c40
+    assert folderHasSaves < cartOpen
 activeFd equ #2c60
 scoreRecord equ #2c61
 contract equ #7000          ; dedicated handoff space, never executable
 contractSize equ 11+128
     assert formatIds+formatIdBytes <= contract
     assert contract+contractSize == #708b
-clearContract:
-    xor a
-    ld de,contract
-    ld b,contractSize
-    jp fillBytes
 v1Info equ #2ce1            ; length and four-byte game ID
     assert scoreRecord+128 <= v1Info
     assert v1Info+5 <= pivot
@@ -111,8 +107,7 @@ compatible:
     call rankKey
     call saveName
     jp nz,saveError
-    call startSharedScan
-    call scanSaveNames
+    call sharedMark
     or a
     jr z,tryLocalSave
     call sharedTarget
@@ -341,15 +336,6 @@ handClose:
     ld a,(activeFd)
     ld (ioPacket+3),a
     jp requestStatus
-equalBlock:
-    ld a,(de)
-    cp (hl)
-    ret nz
-    inc hl
-    inc de
-    djnz equalBlock
-    ret
-
 bankHeader: db "AMS!cb00",0,#40,0,0
 v1Magic: db "M4SAVE",1,"M4OK"
 recordLength:

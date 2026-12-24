@@ -1,18 +1,17 @@
 """Rebuild M4 Navigator and verify the packaged ROM."""
 from pathlib import Path
 import re
-import subprocess
+import shutil
 import tempfile
+from build import ROOT as root, ROM, assemble
 
-root = Path(__file__).resolve().parent
 with tempfile.TemporaryDirectory() as tmp:
-    out = Path(tmp) / "compact"
-    subprocess.run(["rasm", "M4FE-Enhanced.asm", "-o", str(out),
-                    "-ob", str(out.with_suffix(".rom")), "-s", "-sa"],
-                   cwd=root, check=True)
-    rom = out.with_suffix(".rom").read_bytes()
-    symbols = {key.upper(): int(value, 16) for key, value in re.findall(
-        r"^(\w+) #([0-9a-fA-F]+) ", out.with_suffix(".sym").read_text(), re.M)}
+    work = Path(tmp)
+    for src in root.glob("*.asm"):
+        shutil.copyfile(src, work / src.name)
+    rom, symbols = assemble(work)
+    content = b"".join((work / "build" / (name + ".bin")).read_bytes()
+                       for name in ("core", "payload", "tools"))
 
 def check(condition, message):
     if not condition:
@@ -21,19 +20,23 @@ def check(condition, message):
 def offset(name):
     return symbols[name] - 0xc000
 
-check(not re.search(rb"[a-z0-9-]+(?:[.][a-z0-9-]+)+[.][a-z]{2,}/", rom.lower()), "Unexpected built-in host")
+check(not re.search(rb"[a-z0-9-]+(?:[.][a-z0-9-]+)+[.][a-z]{2,}/", content.lower()), "Unexpected built-in host")
 check(len(rom) == 16384, "Expected a 16 KiB ROM")
-check(rom == (root / "M4-Navigator-v1.1.ROM").read_bytes(), "Packaged test ROM differs")
-check(rom[:4] == bytes([1, 1, 1, 0]), "Expected v1.1 background ROM")
-check(rom.count(b"M4 Navigator v1.1") == 2, "Check BASIC banner and browser title")
+check(rom == ROM.read_bytes(), "Packaged ROM differs")
+check(rom[:4] == bytes([1, 1, 2, 0]), "Expected v1.2 background ROM")
+check(rom.count(b"M4 Navigator v1.2") == 2, "Check BASIC banner and browser title")
 table = int.from_bytes(rom[4:6], "little") - 0xc000
 check(rom[table:].startswith(b"M4 NAVIGATO\xd2NA\xd6\0"), "Incorrect ROM name or |NAV command")
 check(rom[offset("MSG_BANNER"):].startswith(
-    b"\x0f\x02M4 Navigator v1.1\x0f\x01 - |NAV to launch\r\n\0"), "Incorrect launch instructions")
-check(b"M4 Navigator by Flibblesan\0" in rom and b"Based on M4FE by Abalore\0" in rom,
+    b"\x0f\x02M4 Navigator v1.2\x0f\x01 - |NAV to launch\r\n\0"), "Incorrect launch instructions")
+check(b"M4 Navigator by Flibblesan\0" in content and b"Based on M4FE by Abalore\0" in content,
       "Missing credits")
 check("TRACESTAGE" not in symbols and "TRACEKEY" not in symbols and b"M4FE received Q" not in rom,
       "Temporary startup diagnostics still present")
+check(symbols["GLYPHEND"] <= symbols["PAYLOAD"] <= symbols["TOOLSEND"]
+      <= symbols["SHAREDSTART"] <= symbols["UNPACKEND"] <= 0x9a00, "RAM images outside the guarded workspace")
+check(int.from_bytes(rom[offset("PACKED"):offset("PACKED")+2], "little")
+      == symbols["TOOLSPACKED"] < symbols["ROMUSEDEND"], "Incorrect tools pointer")
 used = offset("ROMUSEDEND")
 free = len(rom) - used
 check(free == symbols["ROMFREEBYTES"] and rom[used:] == bytes(free), "Padding changed")
@@ -65,7 +68,7 @@ def word(label):
 
 copy = (b"\x21" + word("RAMIMAGE") + b"\x11" + word("RAM_FARCALL_STUB")
         + b"\x01" + size.to_bytes(2, "little") + b"\xed\xb0\xcd" + word("CLEARCONTRACT"))
-pos = offset("RSX_NAV")
+pos = offset("INSTALLNAVIGATOR")
 check(rom[pos:pos+len(copy)] == copy, "RAM installer does not copy and clear the expected ranges")
 # Verify the BASIC stub and individual firmware strings, independent of order.
 stub = b"\xdf" + word("BASICTARGET") + b"\xc9" + bytes(3)

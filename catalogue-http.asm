@@ -4,7 +4,6 @@ rzOnline equ #2c1a
 rzChunkSize equ #2c1b
 rzTerm equ #2f50
     assert rzChunkSize < folderHasSaves
-    assert folderHasSaves < cartOpen
     assert rzTerm+17 <= sortAlias
 
 rzPrompt:

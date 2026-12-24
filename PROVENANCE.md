@@ -2,6 +2,10 @@
 
 M4FE Enhanced grew from a disassembly of Abalore's M4FE, with an earlier CPR patch. The local history begins at Enhanced v3.0. Both the source tree and Git history still contain inherited material. Flibblesan developed M4 Navigator from that work. The launcher retains the credit **Based on M4FE by Abalore**.
 
+## Compact development branch
+
+`unpack.asm` uses the standard ZX0 decoder by Einar Saukas and Urusergi, adapted from the copy bundled with RASM. Keep [the BSD 3-Clause licence](ZX0-LICENSE.txt) with source and binary distributions. Use the unpacked images when comparing code with older versions. Compression obscures byte matches.
+
 ## What the comparison establishes
 
 The local reference is `M4FEv203.rom` (12,379 bytes) beside the M4ROM workspace, together with `M4FEv203.asm`. The CPR-patched versions and the archived 2.0.5 browser are intermediate builds. The historical v3.2 comparison below uses Git tag `v3.2-original` (a2f1e87, 15,519 occupied bytes). Development changes described here were subsequently promoted to stable v3.2. Offsets refer to the builds reviewed. Comparing identical byte sequences misses relocated and edited code. It also counts data, common firmware calls and short instruction sequences. **There is no reliable percentage of original code from these matches.**

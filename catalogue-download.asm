@@ -274,14 +274,6 @@ dlScanBackup:
     ld hl,dlFlags
     set 2,(hl)
     jr dlScanNext
-matchListedName:
-    ld hl,candidate+3
-    call comparePrefix
-    ret nz
-    ld a,(hl)
-    or a
-    ret
-
 dlSaveReply:
     ld hl,candidate+3
     ld de,dlReply
@@ -307,33 +299,6 @@ dlReplyEnd:
     xor a
     ld (de),a
     ret
-
-; C_RENAME follows M4ROM |REN packet order, old name then new name.
-dlRename:
-    push de
-    ld de,ioPacket+3
-    call copyString
-    xor a
-    ld (de),a
-    inc de
-    pop hl
-    ld a,#0f
-    jr dlCommand
-dlErase:
-    ld a,#0e
-    ld de,ioPacket+3
-dlCommand:
-    ld (ioPacket+1),a
-    ld a,#43
-    ld (ioPacket+2),a
-dlSend:
-    call copyString
-    xor a
-    ld (de),a
-    ld a,e
-    sub ioPacket & 255
-    ld (ioPacket),a
-    jp requestStatus
 
 ; At most 25 safe title characters, space, [six-character ID], dot, type.
 dlMakeName:
@@ -568,8 +533,6 @@ dlHalf:
 
 dlRiff: db "RIFF"
 dlAms: db "AMS!cb"
-dlStandard: db "MV - CPC"
-dlExt: db "EXTENDED CPC DSK"
 dlSnapshot: db "MV - SNA"
 dlRead: db 13,1,#43,#81
 dlTemp: db "M4GET.TMP",0

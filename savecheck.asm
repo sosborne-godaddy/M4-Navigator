@@ -68,17 +68,8 @@ longReplies:
     ld (ioPacket+3),a
     ret
 
-; Enumerate without changing the active folder or the M4's saved path.
-sharedPattern: db "/saves/*",0
+sharedPattern: db "/saves/"
 sharedFolder: db "/saves",0
-startSharedScan:
-    ld hl,sharedPattern
-    ld de,ioPacket+3
-    ld a,#25
-    call dlCommand
-    ld hl,#0602
-    ld (ioPacket),hl
-    jr longReplies
 
 ; Prefix the validated OPEN packet once. Preserve the whole ASCIIZ name.
 sharedTarget:
@@ -318,31 +309,28 @@ probeSave:
     call slotAlias
     ld de,21
     add hl,de
+    push hl
+    call sharedMark
+    pop hl
+    or a
+    jr z,checkLocalMark
+    ld (hl),2
+    ret
+checkLocalMark:
     ld a,(hl)
     or a
     ret z
-    dec a
-    call nz,sharedTarget
-    jr saveMetadata
+    jp saveMetadata
 
-; Scan local first, then let shared matches override them. The cached keys survive
-; the walk. Compare complete long names before allowing any size probe.
-; A slot outside this group is checked when its own group is populated.
+; Only index local entries. Probe shared files when each CPR first appears.
 indexListedSaves:
     ld a,(sortCount)
     or a
     ret z
     ld a,(folderHasSaves)
     or a
-    jr z,indexShared
+    ret z
     call startLongScan
-    ld a,1
-    call indexLocation
-indexShared:
-    call startSharedScan
-    ld a,2
-indexLocation:
-    ld (indexSource),a
 nextListedSave:
     call sortRequest
     ret z
@@ -371,20 +359,18 @@ findSaveSlot:
     call slotAlias
     ld de,21
     add hl,de
-    ld a,(indexSource)
-    ld (hl),a
+    ld (hl),1
     jr nextListedSave
 skipSaveSlot:
     pop af
     jr nz,findSaveSlot
     jr nextListedSave
 
-; Launch always uses a fresh LS, independent of cached marks and FSTAT.
+; Verify local names with a fresh LS, independent of cached marks and FSTAT.
 ; Finish the entire scan before any metadata call (shared M4 workspace).
 ; A missed entry still cannot be overwritten: creation uses #86 exclusively.
 saveListed:
     call startLongScan
-scanSaveNames:
     ld b,0
 saveListNext:
     call sortRequest
@@ -398,6 +384,36 @@ saveListNext:
     ld b,#ff
     jr saveListNext
 
+; Build the absolute read-only OPEN directly in ioPacket. Keep saveTarget
+; intact for a legacy local save or exclusive creation. No DIRSET wildcard.
+sharedMark:
+    ld a,(saveTarget)
+    add a,7
+    ld (ioPacket),a
+    ld hl,#4301
+    ld (ioPacket+1),hl
+    ld a,#81
+    ld (ioPacket+3),a
+    ld hl,sharedPattern
+    ld de,ioPacket+4
+    ld bc,7
+    ldir
+    ld a,(saveTarget)
+    sub 3
+    ld c,a
+    ld hl,saveTarget+4
+    ldir
+    call sendOpen
+    jr nc,openedMetadata
+    ld a,(candidate+4)
+    cp 4                    ; file missing
+    jp z,absent
+    cp 5                    ; /saves missing
+    jp z,absent
+    cp #ff                  ; generic failure on M4 2.0.8
+    jp z,absent
+    jr unknownSave
+
 saveMetadata:
     ; The exact SAV was listed and the directory walk has finished.
     ; Use the same handle-based size check as launch. Override the
@@ -406,6 +422,7 @@ saveMetadata:
     ld a,#81
     call openWithMode
     jr c,unknownSave
+openedMetadata:
     call handSize
     call sizeMark
     push af
@@ -442,4 +459,3 @@ saveRank equ #2c12
 saveTarget equ #2900
     assert saveTarget+131 <= sortOrder
 folderHasSaves equ #2c1c
-indexSource equ #2c1d

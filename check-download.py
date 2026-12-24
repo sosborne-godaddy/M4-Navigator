@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from build import ROM
 import shutil
 import subprocess
 import tempfile
@@ -13,7 +14,7 @@ parser.add_argument("emulator", type=Path)
 parser.add_argument("slot7", type=Path, help="ParaDOS ROM")
 args = parser.parse_args()
 exe = args.emulator.resolve(strict=True)
-rom = Path(__file__).with_name("M4-Navigator-v1.1.ROM").read_bytes()
+rom = ROM.read_bytes()
 snapshot = bytearray(256 + 65536)
 snapshot[:8] = b"MV - SNA"
 snapshot[16] = 2

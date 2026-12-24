@@ -1,4 +1,4 @@
-name: Prepare v1.1 draft release
+name: Prepare v1.2 draft release
 on:
   workflow_dispatch:
 
@@ -15,10 +15,10 @@ jobs:
       - name: Verify both downloads
         run: |
           cd downloads
-          cp ../M4-Navigator-v1.1.ROM .
+          cp ../M4-Navigator-v1.2.ROM .
           sha256sum --check SHA256SUMS.txt
       - name: Attach files to an unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.1 --draft --target "$GITHUB_SHA" --title "M4-Navigator v1.1" --notes-file RELEASE.md M4-Navigator-v1.1.ROM downloads/M4-Navigator-v1.1.zip downloads/SHA256SUMS.txt
+          gh release create v1.2 --draft --target "$GITHUB_SHA" --title "M4-Navigator v1.2" --notes-file RELEASE.md M4-Navigator-v1.2.ROM downloads/M4-Navigator-v1.2.zip downloads/SHA256SUMS.txt

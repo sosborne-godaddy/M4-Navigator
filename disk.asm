@@ -24,7 +24,7 @@ sectorCount equ trackHeader+21
     assert (discHeader & 255) == 0
     assert savedGeometry+22 <= #4e60
 
-transferDisk:
+discEntry:
     ld a,3
     call TXT_STR_SELECT
     call clearDialog
@@ -34,23 +34,23 @@ transferDisk:
     ld a,(hl)
     cp 2
     ld hl,notDiskText
-    jp nz,show_message_wait
+    jp nz,toolsMessage
     ld a,(#bc78)
     cp #a4
     ld hl,sdModeText
-    jp nz,show_message_wait
+    jp nz,toolsMessage
     ld hl,ram_nm_cpm
     call KL_FIND_COMMAND
     jr c,openDiskImage
 discRomMissing:
     ld hl,amsdosMissingText
-    jp show_message_wait
+    jp toolsMessage
 openDiskImage:
     ld a,c
     ld (var_rom_cpm),a
     call openAlias
     ld hl,diskOpenText
-    jp nc,show_message_wait
+    jp nc,toolsMessage
     ld de,discHeader
     call ramRead256
     jp nc,diskShortRead
@@ -144,7 +144,7 @@ closeDiskImage:
     call CAS_IN_CLOSE
     xor a
     ld (sortValid),a
-    jp repaintBrowser
+    jp toolsRepaint
 
 ; Return the result text in HL. No drive operation until the complete
 ; current track has been read, bounds checked and indexed.

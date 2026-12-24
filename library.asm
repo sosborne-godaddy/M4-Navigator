@@ -266,20 +266,40 @@ libRecent:
     ld (libPage),a
     jr libToggle
 libFavourite:
+    ld a,(clipMode)
+    or a
+    jr nz,libSingle
+    ld a,(markCount)
+    or a
+    jp nz,favouriteMarks
+libSingle:
     xor a
     ld (libPage),a
     call libToggle
     jp show_message_wait
 libToggle:
+    call libEligible
+    ld hl,libOnly
+    ret nz
+    jp libBuild
+
+; Z for the launchable types. Cache this when marking, while the row's
+; launch descriptor is still in the visible page.
+libEligible:
     call dir_entry_addr
     push hl
     pop ix
     ld a,(ix+17)
     cp 1
-    ld hl,libOnly
-    ret z
+    jr z,libUnsupported
     or (ix+19)
-    jr nz,libBuild
+    jr z,libCheckBasic
+    xor a
+    ret
+libUnsupported:
+    or 1
+    ret
+libCheckBasic:
     push ix
     pop hl
     ld de,9
@@ -288,12 +308,12 @@ libToggle:
     ld de,libBas
     call comparePrefix
     pop hl
-    jr z,libBuild
+    ret z
     ld de,libBin
-    call comparePrefix
-    ld hl,libOnly
-    ret nz
-libBuild:
+    jp comparePrefix
+
+; IX points to the complete leaf. Return carry and a message on failure.
+libMakePath:
     ld hl,libPath
     call libClear
     ld de,libPath+4
@@ -319,7 +339,7 @@ libBuild:
     pop bc
     pop de
     ld hl,libDisc
-    ret z
+    jr z,libPathError
 libSlash:
     dec de
     ld a,(de)
@@ -332,23 +352,34 @@ libSlash:
     dec b
     jr z,libTooLong
 libLeaf:
-    push de
-    push bc
-    ld a,(selectedRow)
-    call pageName
-    pop bc
-    pop de
+    push ix
+    pop hl
     ld c,b
     call libAppend
     jr c,libTooLong
     ld a,c
     sub b
     cp 119
-    jr nz,libReady
+    jr nz,libPathReady
     inc hl
     ld a,(hl)
     or a
     jr nz,libTooLong
+libPathReady:
+    or a
+    ret
+libTooLong:
+    ld hl,libLong
+libPathError:
+    scf
+    ret
+libBuild:
+    ld a,(selectedRow)
+    call pageName
+    push hl
+    pop ix
+    call libMakePath
+    ret c
 libReady:
     ; Page 8 is a Q exit. Page 4 is a launch. Favourites never move the cursor.
     ld a,(libPage)
@@ -360,32 +391,40 @@ libReady:
     call libLoadForEdit
     ld hl,libBad
     ret nz
+    call libFind
+    jr z,libMatched
+    ld a,(libRow)
+    cp 8
+    jr nz,libInsert
+    ld a,(libPage)
+    or a
+    ld hl,libFull
+    ret z
+    jr libInsert
+
+; Z if already present. Otherwise libRow is the free index, or 8 if full.
+libFind:
     xor a
     ld (libRow),a
 libMatch:
     call libName
     ld a,(hl)
     or a
-    jr z,libInsert
+    jr z,libAbsent
     ld de,libPath+4
     call comparePrefix
     jr nz,libNext
     ld a,(hl)
     or a
-    jr z,libMatched
+    ret z
 libNext:
     ld hl,libRow
     inc (hl)
     ld a,(hl)
     cp 8
     jr nz,libMatch
-    ld a,(libPage)
-    or a
-    ld hl,libFull
-    ret z
-    jr libInsert
-libTooLong:
-    ld hl,libLong
+libAbsent:
+    or 1
     ret
 libAppend:
     ld a,(hl)
@@ -409,6 +448,10 @@ libMatched:
     ret z
     call libRemove
 libInsert:
+    call libPrepend
+    ld hl,libAdded
+    jr libSave
+libPrepend:
     call libBase
     push hl
     ld de,1023
@@ -422,8 +465,7 @@ libInsert:
     ld hl,libPath
     ld bc,128
     ldir
-    ld hl,libAdded
-    jr libSave
+    ret
 libToggleOff:
     call libRemove
     ld hl,libRemoved

@@ -15,6 +15,14 @@ fileMenu:
     call fmSystem
     jp z,fmProtected
     call clearPanel
+    ld a,(clipMode)
+    or a
+    ld hl,fmStagedKeys
+    jr nz,fmOptions
+    ld a,(markCount)
+    or a
+    ld hl,fmMarkedKeys
+    jr nz,fmOptions
     ld a,(visible)
     or a
     ld hl,fmEmptyKeys
@@ -24,16 +32,58 @@ fileMenu:
     ld (fmSource),hl
     ld de,#0298
     call fmShow
+    ld de,#02b0
+    ld hl,fmMarkHint
+    call paint_cyanText
     ld hl,fmKeys
 fmOptions:
     call hintBar
     call waitUpper
-    cp "N"
-    jp z,fmNew
+    cp "F"
+    jr nz,fmOther
+    ld a,(markCount)
+    or a
+    jp z,fmCancel
+    ld a,(clipMode)
+    or a
+    jp nz,fmCancel
+    jp libFavourite
+fmOther:
+    cp "P"
+    jr z,fmTransfer
+    cp "X"
+    jr z,fmTransfer
     ld b,a
+    cp "N"
+    jr nz,fmNotNew
+    ld a,(clipMode)
+    or a
+    jp nz,fmNew
+    ld a,(markCount)
+    or a
+    jp z,fmNew
+    jp fmCancel
+fmNotNew:
+    ld a,(clipMode)
+    or a
+    jp nz,fmCancel
     ld a,(visible)
     or a
     jp z,fmCancel
+    ld a,b
+    cp "C"
+    jr z,fmTransfer
+    cp "M"
+    jr nz,fmRegular
+fmTransfer:
+    ld (fmMode),a
+    call loadTools
+    jp transferEntry
+fmRegular:
+    ld b,a
+    ld a,(markCount)
+    or a
+    jp nz,fmCancel
     ld a,b
     cp "D"
     jr z,fmChosen
@@ -74,7 +124,7 @@ fmChosen:
     ld (sortValid),a
     jp repaintBrowser
 
-fmRename:
+fmHasSave:
     ld a,(pageOffset)
     ld b,a
     ld a,(selectedRow)
@@ -85,8 +135,8 @@ fmRename:
     add hl,de
     ld a,(hl)
     or a
-    ld hl,fmPaired
-    jp nz,show_message_wait
+    ret
+fmRename:
     ld hl,(fmSource)
     ld de,fmName
     call copyString
@@ -166,10 +216,8 @@ fmSubmit:
     or a
     ld hl,fmName
     jr z,fmMake
-    ex de,hl
-    ld hl,(fmSource)
-    call dlRename
-    jr fmResult
+    call loadTools
+    jp pairRename
 fmMake:
     ld de,ioPacket+3
     ld a,#10                  ; C_MAKEDIR
@@ -295,15 +343,17 @@ fmMore:
     jr nz,fmLine
     ret
 
-fmKeys: db 2,188,0,"R Rename  D Delete  N New folder  Esc",0,0
-fmEmptyKeys: db 2,188,0,"N New folder   Esc Cancel",0,0
+fmMarkHint: db "Space in browser marks files",0
+fmStagedKeys: db 2,188,0,"P Paste  N Folder  X Clear  Esc Back",0,0
+fmMarkedKeys: db 2,188,0,"C Copy  M Move  F Fav  X Clear  Esc",0,0
+fmKeys: db 2,184,0,"R Rename  D Delete  C Copy  M Move",0
+fmEmptyKeys: db 2,192,0,"N Folder  P Paste  X Clear  Esc Back",0,0
 fmEditKeys: db 2,188,0,"Enter OK  Del Edit  Tab Clear  Esc",0,0
 fmConfirm: db 2,188,0,"Y Delete file    Other key Cancel",0,0
 fmNewTitle: db "NEW FOLDER",0
 fmRenameTitle: db "RENAME",0
 fmDeleteTitle: db "DELETE FILE?  Separate saves stay.",0
 fmFileOnly: db "Only files can be deleted",0
-fmPaired: db "Rename CPR and SAV together on PC",0
 fmLocked: db "M4 system folder protected",0
 fmBad: db "Invalid name or over 96 characters",0
 fmFailed: db "Name in use or SD operation failed",0

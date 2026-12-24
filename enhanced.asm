@@ -1,4 +1,5 @@
     include "sort.asm"
+    include "marks.asm"
 ; Enhanced Mode 1 renderer. D = byte column, E = scanline.
 ; B = background, C = bit planes to toggle for set font pixels.
 whiteText equ #00ff
@@ -242,7 +243,7 @@ clearFooter:
     ld a,#0f
     jp box
 brand:
-    db 7,7," M4 Navigator v1.1",0
+    db 7,7," M4 Navigator v1.2",0
 commonControls:
     db 2,170,4,1,2,0,"Select",0
     db 0
@@ -353,6 +354,9 @@ zeroPage:
     push de
     call paint_onCyan
     pop de
+    ld a,(markCount)
+    or a
+    jp nz,markBanner
     ld hl,creditControl
     ld a,d
     cp 63
@@ -620,6 +624,7 @@ drawLine:
     or a
     jp nz,rzPaintFormat
     push de
+    call paintTick
     call paintSaveMark
     pop de
     ld d,72
@@ -878,7 +883,11 @@ paint_onGold:
     jp textAt
 
 ; Keep icons 0..8, map blank control glyphs to space, pack ASCII against icons.
+tickBits: db 0,2,6,#0c,#d8,#70,#20,0
 glyphAddress:
+    cp 31
+    ld hl,tickBits
+    ret z
     cp 32
     jr nc,glyphAscii
     cp 9

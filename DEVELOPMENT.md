@@ -4,7 +4,7 @@ See the [user guide](README.md) for installation and everyday use. This file pre
 
 M4 Navigator by Flibblesan, based on M4FE by Abalore.
 
-Install [M4-Navigator-v1.1.ROM](M4-Navigator-v1.1.ROM) in your existing launcher slot and reset. BASIC shows `M4 Navigator v1.1 - |NAV to launch`. Type `|NAV` to open the browser. Press **C** in the local browser to see the credits, then press any key to return.
+Install [M4-Navigator-v1.2.ROM](M4-Navigator-v1.2.ROM) in your existing launcher slot and reset. BASIC shows `M4 Navigator v1.2 - |NAV to launch`. Type `|NAV` to open the browser. Press **C** in the local browser to see the credits, then press any key to return.
 
 Keep your existing M4FE.LST, M4FE.POS, M4FE.CFG and game saves in place. The launcher command has changed from `|M4FE` to `|NAV`. Update any BASIC shortcuts accordingly.
 
@@ -25,7 +25,7 @@ For the release checksum, test coverage and a hardware catalogue check, see v3.2
 
 See the [Wi-Fi guide](README.md#wi-fi-downloads) for catalogue and search configuration.
 
-The v1.1 source release includes the current Navigator assembly, ROM and build checks. The historical tags, comparison builds and hardware notes below refer to the original development workspace. See [distribution permission](PROVENANCE.md#distribution-permission).
+The v1.2 source release includes the current Navigator assembly, ROM and build checks. The historical tags, comparison builds and hardware notes below refer to the original development workspace. See [distribution permission](PROVENANCE.md#distribution-permission).
 
 Use Up and Down to select, Left and Right to change page, Enter or Fire 1 to open, Del or Fire 2 to go back and Q to quit.
 
@@ -50,9 +50,9 @@ Press **M** in the local SD browser. **Del** in the browser still goes back.
 
 In the editor, **Del** removes the last character, **Tab** clears the name, **Enter** submits and **Esc** cancels. The browser reselects the new name when visible. Names must be printable ASCII, 1–96 characters, without wildcards, path separators, leading or trailing spaces, or a final dot. The same limits apply to the selected source. The M4 handles destination conflicts. M4FE never removes a destination to make way for a rename.
 
-The manager protects the M4 system folder. A cartridge with a detected companion SAV cannot be renamed here. Rename both files together on a PC to maintain the pairing. Deleting a cartridge keeps its save, which can then appear in the browser. Favourites and recent paths are unchanged, so remove any stale entries manually. Avoid simultaneous changes through the web interface.
+The manager protects the M4 system folder. For paired cartridges see [Cartridges with saves](README.md#cartridges-with-saves). Deleting a cartridge keeps its save, which can then appear in the browser. Favourites and recent paths are unchanged, so remove any stale entries manually. Avoid simultaneous changes through the web interface.
 
-Run `python check-files.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` to exercise the development ROM with disposable cards.
+Run `python check-files.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` to exercise the v1.2 ROM with disposable cards.
 
 ## Remembered selection
 
@@ -67,6 +67,8 @@ Run `python check-position.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` fo
 ## Favourites and Recently Played
 
 Highlight a CPR, DSK, SNA, BAS or BIN and press **F** to add or remove a favourite. For a game inside a disc image, favourite the DSK itself. Press **L** in the browser to see Favourites. Press **L** again or **Tab** to switch between Favourites and Recently Played.
+
+With marks active, **F** or **M** then **F** stages new favourites in RAM in reverse order so the first marked file appears first. Duplicate paths are skipped. The ROM validates the batch before calling `libStore` once. Validation failures keep the marks. An SD write failure can still interrupt the store. Run `python check-library.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom --marked` to test both shortcuts, duplicate handling and capacity checks.
 
 Use **Up/Down** to select an entry. Its path appears below the list. **Enter** opens it through the normal launcher. **F** removes the selected entry from that list only. **Del** returns to the browser. If you move a game, remove the old entry and favourite it again at its new location.
 
@@ -111,14 +113,14 @@ The original scan fix restored browsing on a physical Plus. The offline browser 
 Launch a compatible CPR from `|NAV`. Navigator checks the cartridge declaration (M4SAVE v1 or legacy Midnight Run MRX4) before opening a save for update. Ordinary cartridges still launch normally. Browsing creates neither files nor folders for saves.
 
 1. Navigator looks for `/saves/Game.SAV` first, even for `/Games/Game.CPR`.
-2. If no shared match is listed, Navigator uses an existing `/Games/Game.SAV` in place.
+2. If no shared match is found, Navigator uses an existing `/Games/Game.SAV` in place.
 3. If neither exists, Navigator creates `/saves` as needed and creates a zero-filled 16,384-byte file there. The SD card must be writable.
 
 To migrate, back up your saves and copy only the matching cartridge saves into the root `saves` folder. Keep their names. If both copies exist, only the shared file receives updates. A wrong size or foreign record in the selected shared file stops launch. Navigator never synchronises the copies. Cartridges with the same filename in different folders use the same shared save. Use distinct filenames for independent progress.
 
-Version 3.2 checks the actual long-name listing before deciding whether to create a save. On a Plus with M4 2.0.8 we saw a size warning even in the absence of a SAV. A metadata response alone cannot establish that the file exists. The launcher finishes the directory walk before requesting metadata and never uses a cached icon to authorise a write. An existing file still has to pass size and game-record checks.
+On a real Plus, the browser and rename check both missed an existing shared save. Both depended on a filtered directory listing for `/saves/*`. The board's exact reply is unknown. Navigator now opens the absolute shared filename read-only (#81) for each visible CPR and caches the location and size mark. It completes the current folder's long-name scan before opening any file because M4 commands share scratch space.
 
-For each group of up to 60 entries, Navigator scans /saves/ and also checks the current folder if it contains local saves. A separate flag in each cached row records an exact, ASCII case-insensitive match. Only confirmed names qualify for the size check that draws a floppy icon. This can add browsing time in large folders. Launch repeats the listing independently and opens the full SAV name directly, first with #81 for validation and then #83 for update. The short name from FSTAT is never used to open a save. The launcher rechecks size and contents before passing the writable handle to the game.
+Launch repeats the lookup independently. Missing file, missing path and generic #FF failures allow the local fallback. A failed lookup cannot authorise an overwrite. Creation uses exclusive OPEN (#86) and an existing save must pass size and game-record checks before the game gets a writable handle. Rename checks the source again against its cached location, rejects conflicts and asks for explicit confirmation even when it finds no companion.
 
 An incorrect FSTAT result for another game reproduced both a false icon and a wrong-record rejection in the previous build. This was a simulated failure. The exact response from the physical board remains unknown. M4FE distinguishes size, read and record errors.
 
@@ -138,16 +140,43 @@ Track data at #4F00 reuses the sorted directory cache. After a transfer the brow
 
 ## Build
 
-From this directory with RASM on PATH run
+Run these commands with Python 3 and RASM on PATH.
 
-    rasm M4FE-Enhanced.asm -ob M4-Navigator-v1.1.ROM
+    python build.py
     python check.py
 
-The Python check rebuilds the Navigator ROM and checks padding, glyphs, firmware entries and RAM installation. Navigator v1.1 uses 16,361 bytes and has 23 bytes free at #FFE9 through #FFFF. Insert new code before romUsedEnd.
+The build writes `M4-Navigator-v1.2.ROM`. The v1.1 reference occupied 16,361 bytes. The compact build occupies 15,492 bytes with paired save operations, leaving 892 bytes at #FC84 through #FFFF. Read the exact free count after every build because relocating a routine can change compression elsewhere.
+
+### Shared workspace
+
+`M4FE-Enhanced.asm` assembles the resident core and two RAM images. RASM bank 1 separates the images at assembly time only. `compact.asm` stores the core, a two-byte pointer, and two independent ZX0 streams in one 16 KiB ROM. Only install the final ROM. The intermediate raw output is unusable as a cartridge.
+
+| Image | Runtime addresses | Bytes before packing | ROM bytes |
+| --- | --- | ---: | ---: |
+| Resident code, including decoder | #C000 to #D75D | 5,982 | 5,982 |
+| Pointer to packed tools | #D75E to #D75F | 2 | 2 |
+| Browser, catalogue and shared routines | #7450 to #991C | 9,421 | 6,723 |
+| Viewer, disc copier and file transfers | #7450 to #82A8 | 3,673 | 2,785 |
+
+No extra RAM is reserved at boot. Use a fresh BASIC prompt. The launcher overwrites workspace and does not preserve an existing BASIC program. At entry the stack must be at least 512 bytes above the end of the larger image. The stack check cannot detect arbitrary software using this memory. The normal 64 KiB address space suffices.
+
+Place shared routines in the resident core or after `sharedStart` in the browser image. Tools displace only the catalogue. Tools must return through the resident exit routines. Never call into a displaced image, retain its pointers across a switch, or decompress over a pending return address. Keep writable state outside both images. The glyph cache ends at #7448 exclusive. The handoff remains at #7000.
+
+The tools image can grow by 824 bytes before it reaches `sharedStart`. The browser has 227 bytes below the #9A00 limit. Both images still share the remaining ROM budget.
+
+`marks.asm` uses #1000 through #1FFF below the CAS buffer for 32 records. Each holds the save pairing flag, the original filename and a favourite eligibility flag at byte 127. The browser compares names across sort cache reloads. Leaving the directory clears uncommitted marks.
+
+`transfer.asm` stores the source prefix, action, remaining count and queue index between the save contract and glyph cache. It checks path lengths before arming the clipboard and checks each destination before transfer. Only successful transfers advance the index. It uses C_RENAME for moves and two independent handles for copies. CREATE_NEW protects existing files. Reads and writes use blocks of up to 128 bytes and a 32-bit remaining count. A failed transfer never triggers an erase. Run `python check-files.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` with `--transfer` for single files, `--multi` for selections or `--large` for a 512 KiB copy.
+
+`pairs.asm` runs from the tools overlay. The shared `matchListedName` routine stays above that overlay so the local directory scan can finish before opening a shared save. For rename, the fresh lookup must agree with the selected slot. The 16 KiB size check uses a read-only handle. Each rename uses C_RENAME and the second failure triggers a reverse rename of the CPR. This is best-effort recovery, with no journal. Shared saves retain their path across transfers. A local copy uses exclusive creation and checks the temporary save size before publishing.
+
+Run `check-files.py` with `--pairs` for paired transfers, collisions and simulated second-rename failures. `check-first-save.py` runs the SDK counter again after a shared rename and emulator restart.
+
+Run `python package-release.py` with the adjacent SaveSDK and M4Catalogue folders to create a local test archive containing the decoder licence and compact source. The checks rebuild it from an extracted copy.
 
 The optimisation after `864382c` recovered 634 bytes while keeping the 217-byte RAM image identical. Shared routines handle file modes, seeks, small file sizes, status replies, folder changes and common screen drawing. The viewer positions the right caption by column. Footer records store X, Y and key width, then the key and caption as zero-terminated strings. A zero width omits the key. X=0 ends the table.
 
-Run `python check-panels.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` for a byte-for-byte comparison of eleven emulator screens against the local Git build at `864382c`. The reference includes Files and remembered selection. The comparison excludes the Navigator header and the updated Back and Info key area on the local browser. Use `--reference REVISION` to compare with another build that has the same controls.
+Run `python check-panels.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` to compare the panels against v1.1 at `8e68eb2`. Run `check-ram.py` with the same arguments to check the live RAM image on CPC464 and Plus.
 
 The firmware expects three-byte jumps at #C006 and #C009. Preserve both when shortening branches. The browser and viewer share a packed font cache. Each invocation uses KL L ROM ENABLE and KL ROM RESTORE around a single copy from the standard CPC lower ROM. Characters 32 through 127 come from #3900 and the four arrows from #3F80. The launcher supplies the blank and four local icons. Codes 9 through 31 display as spaces. Replacement firmware with a different font layout can affect the display. The cache uses 840 bytes of RAM and the complete change saves 747 ROM bytes compared with f0300cc.
 
@@ -202,7 +231,7 @@ The browser uses READDIR directly and leaves the firmware UDIR hook at #BEA3 alo
 
 ## Verification
 
-Navigator v1.1 includes `check.py`, `check-launch.py` and `check-download.py`. Other scripts mentioned here are historical or local tests. The launch test needs an M4-enabled CPCSyntaxError installation and your own ParaDOS ROM.
+Navigator v1.2 includes `check.py`, `check-files.py`, `check-icons.py`, `check-first-save.py`, `check-library.py`, `check-launch.py` and `check-download.py`. The first-save test needs the sibling SaveSDK folder. Other scripts mentioned here are historical or local tests. The launch test needs an M4-enabled CPCSyntaxError installation and your own ParaDOS ROM.
 
 CAS reports file type `#16` for plain text, including ASCII BASIC loaders such as M4IRC.BAS. On Open, Navigator checks the selected entry's extension and passes BAS files to RUN. Other plain text opens in the viewer. **V** explicitly opens the viewer for either. The regression test includes a mixed-case long filename on a 6128 and an 8.3 filename on a 6128 Plus.
 

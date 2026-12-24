@@ -1,7 +1,7 @@
 ; Mode 2 keeps 80 columns. Each band uses two rows around 21 text rows.
 viewerPage equ #4e72
 viewerBreak equ #4e74       ; 1 after CR, 2 after wrapping at column 80
-viewTextFile:
+viewerEntry:
     call dir_entry_addr
     ld de,17
     add hl,de
@@ -131,15 +131,15 @@ viewerEnd:
     call KM_WAIT_CHAR
 viewerExit:
     call CAS_IN_CLOSE
-    jp repaintBrowser
+    jp toolsRepaint
 viewerOpenFailed:
     call initBrowser
     ld hl,viewerBadFile
     call messagePanel
-    jp drawDirectory
+    jp toolsDraw
 viewerWrongType:
     ld hl,viewerFileOnly
-    jp show_message_wait
+    jp toolsMessage
 viewerBar:
     ld de,#00bb
     ld bc,#0d50

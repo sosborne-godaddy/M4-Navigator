@@ -47,7 +47,7 @@ var_rom_cpm  equ #4a54
 discOptionsBase equ #4caa         ; format, verify, drive
 
 ; ---- ROM header ----
-    defb #01,#01,#01,#00    ; M4 Navigator v1.1, save protocol v1
+    defb #01,#01,#02,#00    ; M4 Navigator v1.2, save protocol v1
     defw rsx_name_table ; pointer to RSX name table
 ; jump block: 1st entry belongs to the ROM name (init), 2nd to |NAV
     jp rom_init
@@ -127,6 +127,8 @@ browserLoop:
     or a
     ld a,d
     jp nz,pvResultKey
+    cp " "
+    jp z,toggleMark
     cp "F"
     jp z,libFavourite
     cp #0D
@@ -157,9 +159,36 @@ generalKeys:
     cp #51
     jp z,posQuit
     jp browserLoop
-    include "disk.asm"
+    ; These tools run instead of the browser overlay. All exits must
+    ; restore the browser before resuming navigation or launching a file.
+transferDisk:
+    call loadTools
+    jp discEntry
+viewTextFile:
+    call loadTools
+    jp viewerEntry
+loadTools:
+    ld hl,(packed)
+    jr loadOverlay
+loadBrowser:
+    ld hl,packed+2
+loadOverlay:
+    ld de,payload
+    jp unpackZX0
+toolsMessage:
+    call messagePanel
+    call loadBrowser
+    jp browserLoop
+toolsRepaint:
+    call loadBrowser
+    jp repaintBrowser
+toolsDraw:
+    call loadBrowser
+    jp drawDirectory
 
-    include "viewer.asm"
+; Both the downloader and disc copier validate these signatures.
+dlStandard: db "MV - CPC"
+dlExt: db "EXTENDED CPC DSK"
 
 fillBytes:
     ld (de),a
@@ -357,6 +386,12 @@ getCurrentPath:
     ld a,#FF
     jp KL_FAR_PCHL
 resetDirectory:
+    ; Marks are local to a folder. Only an armed clipboard can travel.
+    ld a,(clipMode)
+    or a
+    jr nz,keepQueue
+    ld (markCount),a
+keepQueue:
     xor a
     ld (sortValid),a
     ld hl,0
@@ -465,7 +500,7 @@ rsx_name_table:
     defb "NA","V"+#80
     defb #00
 msg_banner:
-    defb #0F,2,"M4 Navigator v1.1",#0F,1," - |NAV to launch",13,10,0
+    defb #0F,2,"M4 Navigator v1.2",#0F,1," - |NAV to launch",13,10,0
 missingBoardText:
     defb "Navigator needs the M4 SD commands",#00
 emptyDirText:
@@ -474,17 +509,82 @@ emptyDirText:
 ramImageEnd:
 
     include "enhanced.asm"
-    include "m4handoff.asm"
+clearContract:
+    xor a
+    ld de,contract
+    ld b,contractSize
+    jp fillBytes
+equalBlock:
+    ld a,(de)
+    cp (hl)
+    ret nz
+    inc hl
+    inc de
+    djnz equalBlock
+    ret
+    include "unpack.asm"
+payload equ #7450
+packed:
+    org payload
     include "catalogue.asm"
+; The tools overlay displaces only the catalogue. Both images can use
+; the file commands, handle helpers and browser state below this label.
+sharedStart:
+matchListedName:
+    ld hl,candidate+3
+    call comparePrefix
+    ret nz
+    ld a,(hl)
+    or a
+    ret
+
+; C_RENAME follows M4ROM |REN packet order, old name then new name.
+dlRename:
+    push de
+    ld de,ioPacket+3
+    call copyString
+    xor a
+    ld (de),a
+    inc de
+    pop hl
+    ld a,#0f
+    jr dlCommand
+dlErase:
+    ld a,#0e
+    ld de,ioPacket+3
+dlCommand:
+    ld (ioPacket+1),a
+    ld a,#43
+    ld (ioPacket+2),a
+dlSend:
+    call copyString
+    xor a
+    ld (de),a
+    ld a,e
+    sub ioPacket & 255
+    ld (ioPacket),a
+    jp requestStatus
+
+    include "m4handoff.asm"
     include "library.asm"
     include "files.asm"
     include "position.asm"
     include "info.asm"
+unpackEnd:
+    assert unpackEnd <= #9a00
     assert (ioPacket & 255)+20 <= 256
     assert ((cartOpen+1) & 255)+20 <= 256
     assert contract+contractSize < glyphs
-    assert glyphEnd <= #7500
-romUsedEnd:
-    assert $ <= #10000
-romFreeBytes equ #10000-romUsedEnd
-    defs romFreeBytes,0
+    assert glyphEnd <= payload
+    save "build/core.bin",#c000,packed-#c000
+    save "build/payload.bin",payload,unpackEnd-payload
+
+    bank 1
+    org payload
+    include "disk.asm"
+    include "viewer.asm"
+    include "transfer.asm"
+    include "pairs.asm"
+toolsEnd:
+    assert toolsEnd <= sharedStart
+    save "build/tools.bin",payload,toolsEnd-payload

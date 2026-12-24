@@ -1,6 +1,7 @@
 """Launch disposable programs and observe RAM markers in CPCSyntaxError."""
 import argparse
 from pathlib import Path
+from build import ROM
 import shutil
 import struct
 import subprocess
@@ -10,7 +11,7 @@ root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("emulator", type=Path)
 parser.add_argument("parados", type=Path)
-parser.add_argument("--rom", type=Path, default=root / "M4-Navigator-v1.1.ROM")
+parser.add_argument("--rom", type=Path, default=ROM)
 args = parser.parse_args()
 
 
