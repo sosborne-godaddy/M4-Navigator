@@ -1,4 +1,4 @@
-; CPC Rulez attachment 001. Keep the result pool intact until publication.
+; Download using the selected provider. Keep the result pool intact until publication.
 dlName equ #2fc0          ; also used while rebuilding the sorted directory
 dlHeader equ #4200
 dlBytes equ #4300
@@ -573,7 +573,6 @@ dlExt: db "EXTENDED CPC DSK"
 dlSnapshot: db "MV - SNA"
 dlRead: db 13,1,#43,#81
 dlTemp: db "M4GET.TMP",0
-dlUrl: db "m4.cpcrulez.fr/index.php?d=001",0
 dlBackup: db "M4GET.BAK",0
 dlBusy: db "1/3  Downloading to SD card",0
 dlChecking: db "2/3  Checking game image",0

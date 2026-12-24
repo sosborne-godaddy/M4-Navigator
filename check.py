@@ -21,14 +21,15 @@ def check(condition, message):
 def offset(name):
     return symbols[name] - 0xc000
 
+check(not re.search(rb"[a-z0-9-]+(?:[.][a-z0-9-]+)+[.][a-z]{2,}/", rom.lower()), "Unexpected built-in host")
 check(len(rom) == 16384, "Expected a 16 KiB ROM")
-check(rom == (root / "M4-Navigator-v1.0.ROM").read_bytes(), "Packaged test ROM differs")
-check(rom[:4] == bytes([1, 1, 0, 0]), "Expected v1.0 background ROM")
-check(rom.count(b"M4 Navigator v1.0") == 2, "Check BASIC banner and browser title")
+check(rom == (root / "M4-Navigator-v1.1.ROM").read_bytes(), "Packaged test ROM differs")
+check(rom[:4] == bytes([1, 1, 1, 0]), "Expected v1.1 background ROM")
+check(rom.count(b"M4 Navigator v1.1") == 2, "Check BASIC banner and browser title")
 table = int.from_bytes(rom[4:6], "little") - 0xc000
 check(rom[table:].startswith(b"M4 NAVIGATO\xd2NA\xd6\0"), "Incorrect ROM name or |NAV command")
 check(rom[offset("MSG_BANNER"):].startswith(
-    b"\x0f\x02M4 Navigator v1.0\x0f\x01 - |NAV to launch\r\n\0"), "Incorrect launch instructions")
+    b"\x0f\x02M4 Navigator v1.1\x0f\x01 - |NAV to launch\r\n\0"), "Incorrect launch instructions")
 check(b"M4 Navigator by Flibblesan\0" in rom and b"Based on M4FE by Abalore\0" in rom,
       "Missing credits")
 check("TRACESTAGE" not in symbols and "TRACEKEY" not in symbols and b"M4FE received Q" not in rom,

@@ -1,6 +1,6 @@
-# M4 Navigator v1.0
+# M4 Navigator v1.1
 
-**[Download v1.0 ZIP](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.0/M4-Navigator-v1.0.zip)** · [16 KiB expansion ROM](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.0/M4-Navigator-v1.0.ROM) · [Release notes](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.0)
+**[Download v1.1 ZIP](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.1/M4-Navigator-v1.1.zip)** · [16 KiB expansion ROM](https://github.com/sosborne-godaddy/M4-Navigator/releases/download/v1.1/M4-Navigator-v1.1.ROM) · [Release notes](https://github.com/sosborne-godaddy/M4-Navigator/releases/tag/v1.1)
 
 **By Flibblesan, based on M4FE by Abalore**
 
@@ -18,8 +18,8 @@ Games that support saving on both M4 and PicoGX use the same [16 KiB save files]
 
 ## Getting started
 
-1. Install [M4-Navigator-v1.0.ROM](M4-Navigator-v1.0.ROM) in a free expansion ROM slot using the M4 ROM manager. If you're upgrading from M4FE, you can reuse its slot. Leave the M4 board ROM enabled.
-2. Reset the computer and enter BASIC. Look for `M4 Navigator v1.0 - |NAV to launch` in the startup messages.
+1. Install [M4-Navigator-v1.1.ROM](M4-Navigator-v1.1.ROM) in a free expansion ROM slot using the M4 ROM manager. If you're upgrading from M4FE, you can reuse its slot. Leave the M4 board ROM enabled.
+2. Reset the computer and enter BASIC. Look for `M4 Navigator v1.1 - |NAV to launch` in the startup messages.
 3. Type `|NAV` and press **Enter**.
 4. Use **↑** and **↓** to select a folder or game. Press **Enter** to open it and **Del** to go back.
 
@@ -117,44 +117,45 @@ The browser hides a matching local SAV beside its CPR. Unpaired saves remain vis
 
 ## Wi-Fi Downloads
 
-Press **R** to search CPC Rulez. If you add your own catalogues, Navigator offers a choice of sources first.
+**Navigator ships without a built-in download service.** Press **R** to choose a source from your SD card. If no configuration is available, Navigator tells you where to add one. Missing, empty or invalid configuration files never trigger a network request.
 
-![Wi-Fi source menu with CPC Rulez and two example catalogues](screenshots/downloads.png)
+![Wi-Fi menu showing two example catalogues and a search service](screenshots/downloads.png)
 
-*Screenshots captured in CPCSyntaxError with an example SD card. Games are shown for illustration.*
+*Screenshots captured in CPCSyntaxError with a sample card. The games and sources shown are examples.*
 
-### Download a game from CPC Rulez
-
-1. Connect the M4 to Wi-Fi and open the SD folder where you want the game saved.
-2. Press **R**. If the source menu appears, choose **1** for CPC Rulez.
-3. Type a search term such as `arkanoid` and press **Enter**. Searches accept up to 16 characters.
-4. Select a result with the cursor keys. **Enter** or **Fire 1** opens its description. Press **D** in the list or description to download.
-5. Wait for Navigator to return to the SD browser. The new file is highlighted. Press **Enter** to open it.
-
-CPC Rulez results are filtered to gaming entries and exclude descriptions marked uncracked. Navigator estimates the format from the description. A **?** means the description is inconclusive. The downloader checks the actual image before saving it.
-
-At the CPC Rulez search prompt, **Tab** opens an existing `SEARCH.TXT` in the current folder. You can browse these saved results offline. Live searches do not create this file. Downloads still require a connection.
+1. Open the destination folder on the M4 SD card.
+2. Press **R** and choose a source with **1?8**. The first configured source is now **1**. Existing static catalogue lines need no edits.
+3. Browse a static catalogue, or enter up to 16 characters for a search service. In a search prompt, **Tab** opens a compatible `SEARCH.TXT` in the current folder. Only use saved results from the selected provider because the same ID can mean different games on different servers.
+4. **Enter** or **Fire 1** shows details. Press **D** to download the selected image. The format shown is an estimate from the description. A question mark means it could not be identified.
+5. When Navigator returns to the browser, press **Enter** to open the downloaded file.
 
 ### Download limits and replacement
 
-Navigator requests the first attachment and accepts standard or extended DSK images, RIFF CPR cartridges and flat 64 or 128 KiB SNA snapshots. The downloader cannot unpack archives, tapes or compressed snapshots. Local snapshot loading uses the M4's own loader.
+Navigator accepts standard or extended DSK images, RIFF CPR cartridges and flat 64 or 128 KiB SNA snapshots. The downloader cannot unpack archives, tapes or compressed snapshots. Local snapshot loading uses the M4's own loader.
 
 The progress bar shows transfer, checking and saving. It stays on the first stage until the board responds. If a file already exists, **Y** confirms replacement and any other key cancels. Leave `M4GET.TMP` and `M4GET.BAK` available in the destination. After an interrupted replacement, check for a backup before retrying.
 
 ### Custom HTTP catalogues
 
-You can add up to seven catalogues alongside CPC Rulez. Use M4 Catalogue Builder to prepare a collection for an HTTP server. Put one line per source in `/M4/M4FE.CFG`. Navigator also checks `/M4FE.CFG` if it cannot open the file in the M4 folder.
+Create a plain ASCII file named `/M4/M4FE.CFG`. Navigator also checks `/M4FE.CFG` if the first file cannot be opened. Add up to eight lines in menu order, with a total file size of at most 768 bytes. Use only trusted sources you have permission to access. Plain HTTP does not authenticate the server or protect the download.
+
+For a static collection, use [M4 Catalogue Builder](https://github.com/sosborne-godaddy/M4-Catalogue-Builder). Each line contains a display name, the server and folder ending in a slash, and a count of 1?999 index files.
 
 ```text
 Home library|192.0.2.10:8080/games/|2
-CPC demos|192.0.2.10:8080/demos/|1
 ```
 
-The fields are the display name, server address and number of generated index files. Replace the example addresses with your own. Omit `http://` and keep the final slash. Use a plain ASCII file of at most 768 bytes, names up to 18 characters, addresses up to 80 characters and 1–999 indexes per source.
+Replace the example address with your server. Omit `http://`. Names can contain up to 18 printable ASCII characters and each address up to 80. The example expects `games/index.m4`, `games/index2.m4` and `games/files/<ID>`. Press **P** or **N** to change index, the left or right arrow to change page and **R** to return to the sources. **Del** returns to the SD browser.
 
-Press **R** in the browser and choose **2–8**. Use **P / N** to fetch the previous or next index and **← / →** to page within it. **R** returns to the source menu and **Del** returns to the SD card.
+### Optional search services
 
-Use trusted sources. The M4 transfers searches and downloads over plain HTTP. HTTPS, redirects to HTTPS and authenticated sites are unsupported. Image checks cannot verify who supplied a file.
+A compatible provider can supply two plain HTTP address prefixes instead of a static catalogue. The second field is the search prefix ending in `=`. The third field is the download prefix. Supply the host and path in **both** fields. This example uses a documentation address.
+
+```text
+Local search|192.0.2.10/find?q=|192.0.2.10/files/
+```
+
+Navigator appends the encoded search term to the first prefix and the selected record ID to the second. The search must return the same fixed-width `*02*` records as a static index. The download must return a supported game image directly. An ordinary website, HTML results or a ZIP archive will not work. Press **R** in search results for another query.
 
 ## Managing files
 
@@ -194,14 +195,14 @@ Lists and selection history accept absolute paths up to 123 bytes, including the
 
 ## Adding saves to your game
 
-The M4 Save SDK shows how to add M4 Navigator support to a PicoGX game. It includes a working counter cartridge, RASM source, the bank zero declaration and a checklist for testing existing saves on both systems.
+The [dual-save SDK](https://github.com/sosborne-godaddy/M4-Save-SDK) shows how to add M4 Navigator support to a PicoGX game. It includes a working counter cartridge, RASM source, the bank zero declaration and a checklist for testing existing saves on both systems.
 
 ## Building from source
 
 With RASM on your path, run this command in the source directory.
 
 ```sh
-rasm M4FE-Enhanced.asm -ob M4-Navigator-v1.0.ROM
+rasm M4FE-Enhanced.asm -ob M4-Navigator-v1.1.ROM
 ```
 
 Run `python check.py` with Python 3 to rebuild in a temporary directory and compare the result byte for byte with the supplied ROM. The expected size is 16,384 bytes.

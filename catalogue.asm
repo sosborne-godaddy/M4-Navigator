@@ -1,4 +1,4 @@
-; Live and offline CPC Rulez *02* catalogue. Reuse the directory sort pool while
+; Live and offline *02* catalogue. Reuse the directory sort pool while
 ; the file browser is suspended. Never treat result rows as launch records.
 rzActive equ #2c13
 rzOldPage equ #2c14
@@ -10,9 +10,9 @@ rzMax equ 32
     assert sortPool+rzStride*rzMax <= ram_farcall_stub
     assert rzBuffer+165 < #4900
 
-    include "rulez-http.asm"
-    include "rulez-format.asm"
-    include "rulez-download.asm"
+    include "catalogue-http.asm"
+    include "catalogue-format.asm"
+    include "catalogue-download.asm"
     include "providers.asm"
 
 rzOpen:
@@ -468,7 +468,7 @@ rzMagic: db "*02*"
 rzMissing: db "Cannot open SEARCH.TXT in this folder",0
 rzInvalid: db "Invalid or incomplete catalogue",0
 rzNone: db "No matching games after filtering",0
-rzHeading: db "CPC Rulez / Saved results",0
+rzHeading: db "Saved results",0
 rzFormatLabel: db "FORMAT",0
 rzIdLabel: db "ID",0
 resultControls:

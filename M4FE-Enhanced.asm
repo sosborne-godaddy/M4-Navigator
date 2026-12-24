@@ -47,7 +47,7 @@ var_rom_cpm  equ #4a54
 discOptionsBase equ #4caa         ; format, verify, drive
 
 ; ---- ROM header ----
-    defb #01,#01,#00,#00    ; M4 Navigator v1.0, save protocol v1
+    defb #01,#01,#01,#00    ; M4 Navigator v1.1, save protocol v1
     defw rsx_name_table ; pointer to RSX name table
 ; jump block: 1st entry belongs to the ROM name (init), 2nd to |NAV
     jp rom_init
@@ -465,7 +465,7 @@ rsx_name_table:
     defb "NA","V"+#80
     defb #00
 msg_banner:
-    defb #0F,2,"M4 Navigator v1.0",#0F,1," - |NAV to launch",13,10,0
+    defb #0F,2,"M4 Navigator v1.1",#0F,1," - |NAV to launch",13,10,0
 missingBoardText:
     defb "Navigator needs the M4 SD commands",#00
 emptyDirText:
@@ -475,7 +475,7 @@ ramImageEnd:
 
     include "enhanced.asm"
     include "m4handoff.asm"
-    include "rulez.asm"
+    include "catalogue.asm"
     include "library.asm"
     include "files.asm"
     include "position.asm"

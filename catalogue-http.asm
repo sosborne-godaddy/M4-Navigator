@@ -1,5 +1,4 @@
-; CPC Rulez public search. The M4 holds the HTTP body in its own 16 KiB
-; buffer. Fetch only bounded pieces, using the same decoder as SEARCH.TXT.
+; HTTP search using the selected provider.
 rzEditing equ #2c19
 rzOnline equ #2c1a
 rzChunkSize equ #2c1b
@@ -25,6 +24,9 @@ rzPrompt:
     call hintBar
     jp paintQuery
 rzCancel:
+    ld a,(rzActive)
+    or a
+    jp nz,rzLeave
     call clearPanel
     jp browserLoop
 
@@ -33,7 +35,7 @@ rzFetch:
 rzTrim:
     ld a,(hl)
     or a
-    jp z,browserLoop
+    jp z,rzCancel
     cp " "
     jr nz,rzStartTerm
     inc hl
@@ -55,9 +57,7 @@ rzTrimEnd:
     call paint_cyanText
     ld hl,rzTerm
     call startHttpQuery
-    ld hl,rzUrl
-    ld bc,rzUrlEnd-rzUrl
-    ldir
+    call pvRoot
     ld hl,rzTerm
 rzEncode:
     ld a,(hl)
@@ -162,15 +162,13 @@ startHttpQuery:
     ld de,ioPacket+5
     ret
 
-rzUrl: db "m4.cpcrulez.fr/index.php?w=aa&s="
-rzUrlEnd:
-    assert ioPacket+5+rzUrlEnd-rzUrl+16*3+1 <= rzTerm
+    assert ioPacket+5+80+16*3+1 <= rzTerm
 rzLabel: db "Query",0
-rzHost: db "CPC Rulez   Enter a title or keyword",0
+rzHost: db "Enter a title or keyword",0
 rzKeys:
     db 2,188,10,"Enter",0,"Search",0
     db 30,188,6,"Tab",0,"Saved",0
     db 54,188,6,"Esc",0,"Back",0,0
-rzBusy: db "Searching m4.cpcrulez.fr ...",0
+rzBusy: db "Searching ...",0
 rzUnavailable: db "No response. Check M4 Wi-Fi or server",0
-rzLiveHeading: db "CPC Rulez /",0
+rzLiveHeading: db "Results /",0

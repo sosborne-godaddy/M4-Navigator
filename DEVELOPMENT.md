@@ -4,7 +4,7 @@ See the [user guide](README.md) for installation and everyday use. This file pre
 
 M4 Navigator by Flibblesan, based on M4FE by Abalore.
 
-Install [M4-Navigator-v1.0.ROM](M4-Navigator-v1.0.ROM) in your existing launcher slot and reset. BASIC shows `M4 Navigator v1.0 - |NAV to launch`. Type `|NAV` to open the browser. Press **C** in the local browser to see the credits, then press any key to return.
+Install [M4-Navigator-v1.1.ROM](M4-Navigator-v1.1.ROM) in your existing launcher slot and reset. BASIC shows `M4 Navigator v1.1 - |NAV to launch`. Type `|NAV` to open the browser. Press **C** in the local browser to see the credits, then press any key to return.
 
 Keep your existing M4FE.LST, M4FE.POS, M4FE.CFG and game saves in place. The launcher command has changed from `|M4FE` to `|NAV`. Update any BASIC shortcuts accordingly.
 
@@ -15,7 +15,7 @@ The previous M4FE Enhanced v3.2 release remains available at Git tag `v3.2`. The
 - Press **F** to favourite a game. Press **L** to browse favourites and recent launches. Each SD card keeps its own lists.
 - Press **M** to manage files and folders or **I** to inspect file details and SD free space.
 - Quit with **Q** or launch a game to remember the highlighted name.
-- Press **R** to use CPC Rulez or choose from up to seven optional HTTP catalogues.
+- Press **R** to choose from up to eight user-configured sources.
 - On M4 2.0.8, first launch of a compatible cartridge now checks the directory listing before creating a save. This fixes a false `Cannot verify SAV` error with no file present.
 - The launcher copies 216 bytes of code and data into RAM at startup, down from 850. Everything still fits in one 16 KiB ROM.
 
@@ -23,11 +23,9 @@ For the release checksum, test coverage and a hardware catalogue check, see v3.2
 
 ## Getting started
 
-Search CPC Rulez from your CPC, inspect a listing and download a game into the current M4 SD folder. The browser selects the downloaded file so you can launch it with Enter. The catalogue filters out entries marked uncracked and shows estimated formats. Saved searches are available offline.
+See the [Wi-Fi guide](README.md#wi-fi-downloads) for catalogue and search configuration.
 
-For a first download, open the destination folder, press **R**, type **arkanoid** and press **Enter**. Select a result and press **D**. Wait for the file browser to return, then press **Enter** to open the game.
-
-The v1.0 source release includes the current Navigator assembly, ROM and build checks. The historical tags, comparison builds and hardware notes below refer to the original development workspace. See [distribution permission](PROVENANCE.md#distribution-permission).
+The v1.1 source release includes the current Navigator assembly, ROM and build checks. The historical tags, comparison builds and hardware notes below refer to the original development workspace. See [distribution permission](PROVENANCE.md#distribution-permission).
 
 Use Up and Down to select, Left and Right to change page, Enter or Fire 1 to open, Del or Fire 2 to go back and Q to quit.
 
@@ -80,50 +78,15 @@ When adding a favourite or recording a launch, a failed read-open now leads to a
 
 ## Wi-Fi Downloads
 
-Press **R** to open Wi-Fi Downloads. Without a configuration file this goes directly to CPC Rulez. The launcher supports up to seven static HTTP catalogues alongside CPC Rulez. Use M4 Catalogue Builder to prepare them.
+Navigator has no default host. [Configuration](README.md#custom-http-catalogues) accepts static and searchable providers. Each six-byte entry in `pvTable` stores a name pointer, an address pointer and either a count (1?999) or a second address pointer in the config buffer at #4500. Both strings remain valid while the browser uses the results pool. Before requesting a new search, select the source explicitly. Invalid configuration rejects the entire file.
 
-**D** shows a three-stage bar during download, image checks and saving. HTTPGET blocks until the M4 returns, so the bar stays on stage 1 throughout the network transfer. The last two stages may pass quickly. A replacement still requires confirmation.
-
-### Custom HTTP catalogues
-
-Place a plain ASCII file at `/M4/M4FE.CFG`. If M4FE cannot open it, it also looks for the original `/M4FE.CFG` at the root. Enter one provider per line, with a name, HTTP base address and number of index files separated by vertical bars. For example, a server hosting a 33-game collection under /games/ and a smaller collection under /demos/ could use
-
-    Home library|192.0.2.10:8080/games/|2
-    CPC demos|192.0.2.10:8080/demos/|1
-
-- Use 1 to 18 printable characters for the name. The address takes up to 80 characters with letters, digits, dots, hyphens, underscores, colons and slashes. Omit the scheme and include the final slash. Use the port if different from 80.
-- Count the generated index files, from 1 to 999. Update the count when rebuilding the site. Each index holds up to 32 games.
-- Keep the entire file within 768 bytes, without a BOM. LF and CRLF line endings work. A format error displays a warning before opening CPC Rulez.
-- Press **1** or Enter for CPC Rulez or **2** through **8** for a listed source. **Del** cancels. The file is read when opening Wi-Fi Downloads from the SD browser.
-- In a custom catalogue, **P** and **N** fetch the previous and next index. The number beside the provider name identifies the index. Left and Right turn pages within that index. **R** returns to the provider menu. **D** downloads to the current SD folder using the selected provider. **Del** returns to SD.
-
-Only use trusted HTTP sources. HTTPS, redirects to HTTPS and login credentials are unsupported. An HTTP download can be altered in transit. Image checks validate file structure only.
-
-### CPC Rulez
-
-Type up to 16 printable ASCII characters and press **Enter** to search. **Del** erases a character. **Esc** or an empty submission cancels. Try `arkanoid` first.
-
-For offline use, press **R** then **Tab** to open `SEARCH.TXT` in the current directory. The previous offline build is also available.
-
-Both search modes keep descriptions starting with `Gaming related stuff` and skip those containing the word `uncracked`, ignoring case and punctuation. Titles do not affect this test. Unlabelled games can be missed and an unmarked release may still fail to run. Filtering applies only to the returned records. The previous format build shows all categories.
-
-RulezCharge 0.9b3m4 (English DSK) uses Ctrl+U to toggle the first character of `w=aa` and Ctrl+G to toggle the second between `a` and `k`. The search sets the input flag at #2235, then the editor clears it at #212B before the key test at #2180. Direct queries with aa, ak, ka and kk all returned the same Arkanoid IDs and the same Snapshot Loader utility in testing. M4FE uses the default query and filters locally.
-
-Live search sends the encoded query over plain HTTP to `m4.cpcrulez.fr/index.php?w=aa&s=...`. Use public search terms only. The M4 handles the request synchronously, so the UI waits for the board to respond. The ROM reads the response directly into RAM. Searching leaves the SD card unchanged.
-
-- Up and Down select results. Left and Right change pages. The FORMAT column estimates the medium from the description. A question mark means missing or conflicting clues.
-- Enter or Fire 1 shows the estimated format, database ID, title and description. Press **D** to download or any other key to return to the selected result.
-- Del or Fire 2 returns to the original SD page and row. Q also leaves the results list.
-
-`rulez.asm` accepts the observed `*02*` layout with one blank 234-byte spacer and up to 32 results. Each result has a six-byte ID field, a 64-byte title and a 164-byte description. These widths come from the Arkanoid capture. The file contains no separate format field. `rulez-format.asm` recognises DSK, CPR, SNA and CDT as whole words, plus `Cartridge file`, `Snapshot file` and disk geometry such as `40 tracks` or `8 Cyls`. It caches one byte per result during parsing. These hints require no additional requests and cannot verify the contents of a game file. A description can end mid-word in the source data. Display names use spaces in place of underscores.
-
-Blank ID slots, including the server no-match message, are excluded. The response temporarily occupies the directory sort pool. The launcher rebuilds the directory cache on return. The original scan fix remains available as a fallback.
+A search prefix receives a form-encoded query. Spaces become `+` and punctuation is percent-encoded. A download prefix receives the alphanumeric ID. HTTPMEM returns a `*02*` header, a 234-space record and up to 32 records of 6 ID, 64 title and 164 description bytes each. Saved results use the same parser. The existing game and format filters apply to both types of provider.
 
 ## Downloading games
 
 Open the destination SD folder before searching. Press **D** in the result list or details view. Saved searches also need a working M4 connection to download. The M4 waits for the HTTP transfer. On success the SD browser selects the new file. Press Enter to open it. In the SD browser D still means DSK to disc.
 
-The launcher requests attachment 001 only. It checks the header and expected length of standard and extended DSK, RIFF CPR and flat 64/128 KiB SNA files. This works even for a listing marked `?`. Other attachments, archives, chunked snapshots and tapes are outside this build. These checks cannot authenticate downloads over plain HTTP or guarantee compatibility with the Plus.
+The launcher checks the header and expected length of standard and extended DSK, RIFF CPR and flat 64/128 KiB SNA files. This works even for a listing marked `?`. Archives, chunked snapshots and tapes are outside this build. These checks cannot authenticate downloads over plain HTTP or guarantee compatibility with the Plus.
 
 The filename uses up to 25 cleaned title characters, the catalogue ID in brackets and the detected extension. For example, `Arkanoid 128 ENGLISH [B4262].CPR`. If the file already exists, **Y** replaces it. Any other key cancels and returns to the results. The old file stays in place during download and inspection.
 
@@ -177,10 +140,10 @@ Track data at #4F00 reuses the sorted directory cache. After a transfer the brow
 
 From this directory with RASM on PATH run
 
-    rasm M4FE-Enhanced.asm -ob M4-Navigator-v1.0.ROM
+    rasm M4FE-Enhanced.asm -ob M4-Navigator-v1.1.ROM
     python check.py
 
-The Python check rebuilds the Navigator ROM and checks padding, glyphs, firmware entries and RAM installation. Navigator v1.0 uses 16,367 bytes and has 17 bytes free at #FFEF through #FFFF. Insert new code before romUsedEnd.
+The Python check rebuilds the Navigator ROM and checks padding, glyphs, firmware entries and RAM installation. Navigator v1.1 uses 16,361 bytes and has 23 bytes free at #FFE9 through #FFFF. Insert new code before romUsedEnd.
 
 The optimisation after `864382c` recovered 634 bytes while keeping the 217-byte RAM image identical. Shared routines handle file modes, seeks, small file sizes, status replies, folder changes and common screen drawing. The viewer positions the right caption by column. Footer records store X, Y and key width, then the key and caption as zero-terminated strings. A zero width omits the key. X=0 ends the table.
 
@@ -205,11 +168,11 @@ Run `python check-info.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` for fi
 * info.asm reads file information and the free space text on demand.
 
 * position.asm remembers one exact path on quit or launch using the library path builder and M4 file routines.
-* files.asm implements local file management and shares the M4 rename and erase commands with rulez-download.asm.
+* files.asm implements local file management and shares the M4 rename and erase commands with catalogue-download.asm.
 * library.asm stores favourites and recent launches. providers.asm reads optional catalogue settings and handles source selection.
-* rulez-http.asm builds the query, sends HTTPGETMEM (#4328) and reads COPYBUF (#4329) in chunks of up to 117 bytes. rulez.asm validates and displays both live and saved responses.
+* catalogue-http.asm builds the query, sends HTTPGETMEM (#4328) and reads COPYBUF (#4329) in chunks of up to 117 bytes. catalogue.asm validates and displays both live and saved responses.
 
-* rulez-download.asm requests attachment 001 via HTTPGET (#4320), validates the staged image and publishes it with RENAME (#430F). sort.asm provides exact long-name selection.
+* catalogue-download.asm requests the configured image via HTTPGET (#4320), validates the staged image and publishes it with RENAME (#430F). sort.asm provides exact long-name selection.
 * M4FE-Enhanced.asm handles navigation. launch.asm dispatches files, directories and mounted discs. enhanced.asm renders the browser. panels.asm contains the Find panel, messages and the alias helper used by View and Disc.
 * disk.asm handles disk operations. disc-panel.asm renders the options and progress. viewer.asm uses the browser glyph cache. enhanced-font.bin remains a test reference.
 * ram.asm contains the BASIC launch stub, command names, packets, and routines that must remain visible when the upper ROM changes.
@@ -239,7 +202,7 @@ The browser uses READDIR directly and leaves the firmware UDIR hook at #BEA3 alo
 
 ## Verification
 
-Navigator v1.0 includes `check.py` and `check-launch.py`. Other scripts mentioned here are historical or local tests. The launch test needs an M4-enabled CPCSyntaxError installation and your own ParaDOS ROM.
+Navigator v1.1 includes `check.py`, `check-launch.py` and `check-download.py`. Other scripts mentioned here are historical or local tests. The launch test needs an M4-enabled CPCSyntaxError installation and your own ParaDOS ROM.
 
 CAS reports file type `#16` for plain text, including ASCII BASIC loaders such as M4IRC.BAS. On Open, Navigator checks the selected entry's extension and passes BAS files to RUN. Other plain text opens in the viewer. **V** explicitly opens the viewer for either. The regression test includes a mixed-case long filename on a 6128 and an 8.3 filename on a 6128 Plus.
 
@@ -263,12 +226,4 @@ Run `python check-disc.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` to wri
 
 On a physical Plus with M4 firmware 2.0.8, M4FE-DownloadFix.ROM successfully downloaded and launched Robocop 2 (CPR) and Arkanoid (DSK). The v3.1 release differs from that image in three bytes, covering the ROM version, BASIC banner and browser header. SNA display issues on the Plus remain possible.
 
-Run `python check-download.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` with the patched emulator and M4 ROM installed. This redirects a temporary ROM copy to a loopback server and checks a live query in an empty DOWNLOAD subfolder, similar and mixed-case names, fresh snapshots, replacement, cancellation, occupied temporary and backup names, a short snapshot, an HTML response and an invalid ID. No public server or physical SD card is used for these tests.
-
-CPCSyntaxError also downloaded Arkanoid 128 as both CPR and standard DSK, and the unknown-format entry 16211 as extended DSK. The launcher selected the new file even on page six next to a similarly named backup. Replacement of an existing file has been tested in the emulator only.
-
-CPCSyntaxError returned 25 Arkanoid records matching the hardware capture byte for byte, 24 Batman records and two Hexagon records. A search from an empty virtual card left it empty. Tests covered a blank ID response, an unavailable server simulated with an invalid hostname, truncated local data, returning to the original SD selection, and M4 and PicoGX counter reloads. Live catalogue counts may change. Filtering removed five marked uncracked releases from 25 Arkanoid results. The live and saved searches retained the same 20 records, with 17 estimated DSK, two CPR and one unknown.
-
-The patched emulator created saves for Hexagon Dual, legacy Midnight Run and the SDK counter. Hexagon recovered 4 seconds after a restart. The counter advanced on a second launch, including with a 119-byte filename. Tests covered a subfolder, a sixth page, different CPR and SAV aliases, an alias collision, a wrong file size, a foreign record and a PicoGX-only CPR. The original counter also passed first-save creation and cold reload on the Plus.
-
-CPCSyntaxError 0.25.0 with the M4 patches, M4 ROM 2.0.8 and ParaDOS completed a 40-track transfer to a disposable virtual drive. All 360 sector payloads matched. Only six padding bytes in the DSK creator field differed. The browser then matched the original page 2 screenshot pixel for pixel. A malformed track also returned to the same page. These checks do not verify a physical floppy drive.
+Run `python check-download.py path/to/CPCSyntaxError.exe path/to/ParaDOS.rom` with the patched emulator and M4 ROM installed. This configures a loopback source on a disposable SD card and checks a live query in an empty DOWNLOAD subfolder, similar and mixed-case names, fresh snapshots, replacement, cancellation, occupied temporary and backup names, a short snapshot, an HTML response and an invalid ID. No public server or physical SD card is used for these tests.

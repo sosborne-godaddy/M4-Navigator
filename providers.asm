@@ -2,8 +2,8 @@
 ; finished, so its pending-save workspace is available until rzLeave.
 pvConfig equ #4500
 pvLimit equ 768
-pvMax equ 7
-pvTable equ #4880          ; name pointer, base pointer, index count
+pvMax equ 8
+pvTable equ #4880          ; name, address, index count or download pointer
 pvCount equ pvTable+6*pvMax
 pvSource equ pvCount+1     ; address of selected tuple
 pvIndex equ pvSource+2
@@ -15,14 +15,15 @@ pvDigitText equ pvCaption+33
     assert pvDigitText+2 <= pendingLimit
     assert 3+80+6+6+11 <= 132
 
-; Ignore a missing config so existing cards still open the search directly.
+; Only user-selected sources can initiate a request.
 pvOpen:
     ld hl,pvBoardPacket
     call openPacket
     jr nc,pvOpened
     ld hl,pvPacket
     call openPacket
-    jp c,rzPrompt
+    ld hl,pvMissing
+    jp c,show_message_wait
 pvOpened:
     call smallFileSize
     jr nz,pvFileError
@@ -108,10 +109,17 @@ pvBase:
     ld (hl),0
     inc hl
     call pvPointer
-    ld b,81
     ld c,0
+pvAddress:
+    ld b,81            ; 80 address bytes plus the delimiter
 pvURL:
     ld a,(hl)
+    or a
+    jr z,pvBaseEnd
+    cp 13
+    jr z,pvBaseEnd
+    cp 10
+    jr z,pvBaseEnd
     cp "|"
     jr z,pvBaseEnd
     cp "/"
@@ -126,9 +134,15 @@ pvURL:
     jp z,pvInvalid
     cp ":"
     jp z,pvInvalid
-    inc c
+    set 0,c
     jr pvCharOK
 pvChar:
+    cp "?"
+    jr z,pvParam
+    cp #3d
+    jr z,pvAfterQuery
+    cp "&"
+    jr z,pvAfterQuery
     cp ":"
     jr z,pvCharOK
     cp "-"
@@ -145,22 +159,61 @@ pvChar:
     cp "A"
     jp c,pvInvalid
     cp "Z"+1
-    jr nc,pvInvalid
+    jp nc,pvInvalid
+    jr pvCharOK
+pvParam:
+    bit 0,c
+    jp z,pvInvalid
+    set 1,c
+pvAfterQuery:
+    bit 1,c
+    jp z,pvInvalid
 pvCharOK:
     inc hl
     djnz pvURL
-    jr pvInvalid
+    jp pvInvalid
 pvBaseEnd:
-    ld a,c
-    or a
-    jr z,pvInvalid
+    ; C holds slash, query and final-field flags. A is the delimiter.
+    bit 0,c
+    jp z,pvInvalid
+    ld b,a
     ld (hl),0
     dec hl
     ld a,(hl)
+    inc hl
+    bit 7,c
+    jr nz,pvLast
+    ld a,b
+    cp "|"
+    jp nz,pvInvalid
+    dec hl
+    ld a,(hl)
+    inc hl
+    inc hl
+    bit 1,c
+    jr z,pvStatic
+    ; Store the download prefix pointer instead of an index count.
+    cp #3d
+    jp nz,pvInvalid
+    call pvPointer
+    ld c,#80
+    jp pvAddress
+pvLast:
     cp "/"
-    jr nz,pvInvalid
+    jr z,pvLastOK
+    bit 1,c
+    jp z,pvInvalid
+pvLastOK:
+    ld a,b
+    cp "|"
+    jp z,pvInvalid
+    or a
+    jp z,pvDone
     inc hl
-    inc hl
+    jp pvLine
+pvStatic:
+    cp "/"
+    jp nz,pvInvalid
     ; Decimal index count, 1..999.
     push de
     ex de,hl
@@ -192,7 +245,7 @@ pvDigit:
     djnz pvDigit
 pvBadDigit:
     pop de
-    jr pvInvalid
+    jp pvInvalid
 pvNumber:
     ld a,h
     or l
@@ -222,27 +275,23 @@ pvDone:
     jr nz,pvInvalid
     ld a,(pvCount)
     or a
-    jp z,rzPrompt
+    ld hl,pvMissing
+    jp z,show_message_wait
     jr pvMenu
 pvInvalid:
     ld hl,pvError
-    call messagePanel
-    jp rzPrompt
-
+    jp show_message_wait
 pvMenu:
     call clearPanel
-    ld hl,pvDefault
-    ld de,#0096
-    call paint_cyanText
     ld hl,pvKeys
     call hintBar
     ld a,(pvCount)
     ld b,a
-    ld c,"2"
+    ld c,"1"
     ld hl,pvTable
-    ld de,#009e
+    ld de,#0096
 pvMenuLine:
-    ; Four rows per column including CPC Rulez. Preserve 18-char names.
+    ; Four rows per column. Preserve 18-char names.
     ld a,c
     cp "5"
     jr nz,pvMenuDigit
@@ -278,17 +327,13 @@ pvMenuDigit:
     djnz pvMenuLine
 pvKey:
     call KM_WAIT_CHAR
-    cp 13
-    jp z,rzPrompt
-    cp "1"
-    jp z,rzPrompt
     cp 27
     jp z,rzCancel
     cp #fc
     jp z,rzCancel
     cp #7f
     jp z,rzCancel
-    sub "2"
+    sub "1"
     ld b,a
     ld a,(pvCount)
     cp b
@@ -304,6 +349,10 @@ pvKey:
     ld de,pvTable
     add hl,de
     ld (pvSource),hl
+    call pvTotal
+    ld a,h
+    cp #40              ; A count is <=999. Config pointers start at #4500.
+    jp nc,rzPrompt
     ld hl,1
     jr pvFetch
 pvWord:
@@ -394,16 +443,20 @@ pvSuffix:
 pvDownload:
     ld a,(rzOnline)
     cp 3
-    ld hl,dlUrl
-    jp nz,copyString
+    jr z,pvStaticFile
+    push de
+    call pvTotal
+    pop de
+    jp copyString
+pvStaticFile:
     call pvRoot
     ld hl,pvFiles
     jp copyString
 
 pvPacket: db 13,1,#43,#81,"/M4FE.CFG",0
 pvBoardPacket: db 16,1,#43,#81,"/M4/M4FE.CFG",0
-pvError: db "Invalid M4FE.CFG - using CPC Rulez",0
-pvDefault: db "1 CPC Rulez",0
+pvError: db "Invalid /M4/M4FE.CFG",0
+pvMissing: db "Add sources in /M4/M4FE.CFG",0
 pvKeys: db 2,188,12,"Number",0,"Choose source",0,54,188,6,"Del",0,"Back",0,0
 pvLoading: db "Loading catalogue ...",0
 pvSpace: db "  ",0

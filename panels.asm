@@ -115,7 +115,7 @@ submitSearch:
     call clearPanel
     ld a,(findLength)
     or a
-    jp z,browserLoop
+    jp z,rzCancel
     ld a,(rzEditing)
     or a
     jp nz,rzFetch

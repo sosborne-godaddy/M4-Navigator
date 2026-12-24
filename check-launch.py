@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("emulator", type=Path)
 parser.add_argument("parados", type=Path)
-parser.add_argument("--rom", type=Path, default=root / "M4-Navigator-v1.0.ROM")
+parser.add_argument("--rom", type=Path, default=root / "M4-Navigator-v1.1.ROM")
 args = parser.parse_args()
 
 
